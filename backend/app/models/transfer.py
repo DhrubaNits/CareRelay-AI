@@ -147,6 +147,7 @@ class TransferRecommendationResponse(BaseModel):
     aiStatus: str = "not_configured"
     explanationModel: str | None = None
     evidence: RecommendationEvidence | None = None
+    transferSessionId: str | None = None
 
     @property
     def case_id(self) -> str:
@@ -171,3 +172,57 @@ class TransferRecommendationResponse(BaseModel):
     @property
     def data_disclaimer(self) -> str:
         return self.dataDisclaimer
+
+
+class ApprovalRequest(BaseModel):
+    selectedHospitalId: str = Field(min_length=1)
+    approvedByRole: str = Field(min_length=1)
+    acknowledgementAccepted: bool
+    operationalReason: str | None = None
+
+
+class TransferTimelineEvent(BaseModel):
+    eventType: str
+    message: str
+    source: str
+    timestamp: str
+
+
+class TransferSessionResponse(BaseModel):
+    transferSessionId: str
+    caseId: str
+    currentHospitalId: str
+    recommendedHospitalId: str | None
+    selectedHospitalId: str | None
+    status: str
+    createdAt: str
+    updatedAt: str
+    approvedAt: str | None = None
+    reservedAt: str | None = None
+    reservationReference: str | None = None
+    notificationStatus: str | None = None
+    recommendation: TransferRecommendationResponse
+    timeline: list[TransferTimelineEvent]
+
+
+class HandoffSection(BaseModel):
+    title: str
+    content: str
+
+
+class TransferHandoffResponse(BaseModel):
+    transferSessionId: str
+    sections: list[HandoffSection]
+    dataDisclaimer: str
+
+
+class SimulatedNotificationResponse(BaseModel):
+    transferSessionId: str
+    receivingHospital: str
+    reservationReference: str
+    caseId: str
+    requiredCapability: str
+    etaMinutes: int | None
+    notificationTimestamp: str
+    deliveryStatus: str = "simulated-delivered"
+    simulationNotice: str = "Simulated notification only; no real hospital was contacted."

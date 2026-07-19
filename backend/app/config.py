@@ -18,6 +18,8 @@ class Settings:
     )
     ai_request_timeout_seconds: float = 30.0
     mcp_request_timeout_seconds: float = 10.0
+    environment: str = "development"
+    database_path: Path = field(default_factory=lambda: Path(__file__).resolve().parents[2] / "carerelay.db")
 
     @property
     def has_openai_api_key(self) -> bool:
@@ -36,6 +38,8 @@ def load_settings() -> Settings:
         openai_model=os.getenv("OPENAI_MODEL") or DEFAULT_OPENAI_MODEL,
         ai_request_timeout_seconds=timeout,
         mcp_request_timeout_seconds=mcp_timeout,
+        environment=os.getenv("CARE_RELAY_ENV", "development").lower(),
+        database_path=Path(os.getenv("CARE_RELAY_DATABASE_PATH", str(Path(__file__).resolve().parents[2] / "carerelay.db"))),
     )
 
 

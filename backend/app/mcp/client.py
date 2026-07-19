@@ -38,6 +38,9 @@ class McpHospitalIntelligenceClient:
             self._collect_recommendation_evidence(request, deterministic_response)
         )
 
+    def check_capacity(self, hospital_id: str, required_bed_type: str) -> dict[str, Any]:
+        return asyncio.run(self.call_tool("check_hospital_capacity", {"hospitalId": hospital_id, "requiredBedType": required_bed_type}))
+
     async def list_tools(self) -> list[str]:
         async with self._session() as session:
             tools = await session.list_tools()
@@ -142,7 +145,7 @@ class McpHospitalIntelligenceClient:
     def _session(self):
         params = StdioServerParameters(
             command=str(self._python_path),
-            args=["-m", "app.mcp.server"],
+            args=["-B", "-m", "app.mcp.server"],
             cwd=str(self._backend_dir),
         )
         return _McpSessionContext(params, self._settings.mcp_request_timeout_seconds)

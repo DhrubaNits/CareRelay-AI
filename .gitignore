@@ -28,3 +28,8 @@ frontend/playwright-report/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Local synthetic CareRelay state
+*.db
+*.db-shm
+*.db-wal

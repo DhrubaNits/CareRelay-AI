@@ -19,7 +19,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -182,7 +183,8 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   border: 1px solid #b8c5cf;
   border-radius: 6px;
@@ -207,6 +209,25 @@ button:focus-visible {
   padding: 11px 16px;
   font-weight: 800;
 }
+
+button,
+.secondary-button {
+  border: 0;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 9px 14px;
+  background: #2a7f7f;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+button:disabled { cursor: not-allowed; opacity: .55; }
+.secondary-button { background: #516273; }
+.check { grid-template-columns: 22px 1fr; align-items: start; }
+.check input { min-height: auto; margin-top: 4px; }
+.confirmation { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.timeline small { display: block; color: #5f7081; margin-top: 4px; }
 
 .primary-button {
   background: #2a7f7f;
