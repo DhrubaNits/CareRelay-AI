@@ -2,6 +2,8 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   checkHealth,
   EligibleHospital,
+  RecommendationEvidence,
+  RecommendationExplanation,
   recommendTransfer,
   TransferRecommendationResponse,
   TransferRequest,
@@ -307,6 +309,9 @@ function RecommendationView({
 
       <EligibleHospitals hospitals={result.eligibleHospitals} />
       <RejectedHospitals hospitals={result.rejectedHospitals} />
+      {result.explanation && <OperationalExplanation explanation={result.explanation} />}
+      {result.evidence && <EvidenceUsed evidence={result.evidence} />}
+      <ResponsibilitySplit generatedByAI={result.generatedByAI} />
       <ActivityTimeline />
     </div>
   );
@@ -378,6 +383,138 @@ function RejectedHospitals({
             </ul>
           </article>
         ))}
+      </div>
+    </section>
+  );
+}
+
+function OperationalExplanation({
+  explanation,
+}: {
+  explanation: RecommendationExplanation;
+}) {
+  return (
+    <section className="list-section explanation-section">
+      <div className="recommendation-header">
+        <div className="section-heading">
+          <p>{explanation.generatedByAI ? "AI Explanation" : "Fallback Explanation"}</p>
+          <h2>GPT-5.6 Operational Explanation</h2>
+        </div>
+        <span className={explanation.generatedByAI ? "ai-badge" : "fallback-badge"}>
+          {explanation.generatedByAI ? "AI Generated" : "Deterministic Explanation"}
+        </span>
+      </div>
+      <p className="source-note">{explanation.source}</p>
+      <div className="explanation-grid">
+        <ExplanationBlock title="Recommendation summary" body={explanation.recommendationSummary} />
+        <ExplanationBlock title="Coordinator briefing" body={explanation.coordinatorBriefing} />
+        <ExplanationList title="Why this hospital was selected" items={explanation.selectionReasons} />
+        <ExplanationList
+          title="Why other hospitals were rejected"
+          items={explanation.rejectedHospitalSummary}
+        />
+        <ExplanationList title="Operational trade-offs" items={explanation.operationalTradeoffs} />
+        <ExplanationBlock title="Human-review statement" body={explanation.humanReviewStatement} />
+      </div>
+    </section>
+  );
+}
+
+function ExplanationBlock({ title, body }: { title: string; body: string }) {
+  return (
+    <article className="explanation-block">
+      <h3>{title}</h3>
+      <p>{body}</p>
+    </article>
+  );
+}
+
+function ExplanationList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <article className="explanation-block">
+      <h3>{title}</h3>
+      <ul>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+function EvidenceUsed({ evidence }: { evidence: RecommendationEvidence }) {
+  return (
+    <section className="list-section evidence-section">
+      <div className="section-heading">
+        <p>MCP Hospital Intelligence</p>
+        <h2>Evidence Used</h2>
+      </div>
+      <div className="evidence-grid">
+        <Metric label="Required specialty" value={evidence.requiredSpecialty} />
+        <Metric label="Required procedure" value={evidence.requiredProcedure} />
+        <Metric label="Required bed type" value={evidence.requiredBedType} />
+        <Metric
+          label="Capability status"
+          value={evidence.recommendedHospitalCapabilityStatus ?? "No eligible hospital"}
+        />
+        <Metric
+          label="Available required beds"
+          value={
+            evidence.availableRequiredBeds === null
+              ? "Unavailable"
+              : String(evidence.availableRequiredBeds)
+          }
+        />
+        <Metric
+          label="Transfer acceptance"
+          value={
+            evidence.transferAcceptance === null
+              ? "Unavailable"
+              : evidence.transferAcceptance
+                ? "Accepting"
+                : "Not accepting"
+          }
+        />
+        <Metric label="ETA" value={formatEta(evidence.etaMinutes)} />
+      </div>
+      <div className="evidence-columns">
+        <article className="explanation-block">
+          <h3>Rejected hospital reasons</h3>
+          <ul>
+            {Object.entries(evidence.rejectedHospitalReasons).map(([hospital, reasons]) => (
+              <li key={hospital}>
+                <strong>{hospital}:</strong> {reasons.join("; ")}
+              </li>
+            ))}
+          </ul>
+        </article>
+        <article className="explanation-block">
+          <h3>Synthetic transfer protocol reference</h3>
+          <ol>
+            {evidence.syntheticTransferProtocol.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function ResponsibilitySplit({ generatedByAI }: { generatedByAI: boolean }) {
+  return (
+    <section className="responsibility-strip" aria-label="Decision responsibility separation">
+      <div>
+        <span>Decision</span>
+        <strong>Deterministic ranking engine</strong>
+      </div>
+      <div>
+        <span>Explanation</span>
+        <strong>{generatedByAI ? "GPT-5.6" : "Deterministic fallback"}</strong>
+      </div>
+      <div>
+        <span>Human action</span>
+        <strong>Qualified reviewer approval required</strong>
       </div>
     </section>
   );

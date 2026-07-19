@@ -106,6 +106,32 @@ class RejectedHospital(BaseModel):
         return self.etaMinutes
 
 
+class RecommendationExplanation(BaseModel):
+    recommendationSummary: str
+    selectionReasons: list[str]
+    rejectedHospitalSummary: list[str]
+    operationalTradeoffs: list[str]
+    coordinatorBriefing: str
+    humanReviewStatement: str
+    dataDisclaimer: str
+    generatedByAI: bool
+    source: str
+    modelName: str | None = None
+
+
+class RecommendationEvidence(BaseModel):
+    requiredSpecialty: str
+    requiredProcedure: str
+    requiredBedType: str
+    recommendedHospitalCapabilityStatus: str | None = None
+    availableRequiredBeds: int | None = None
+    transferAcceptance: bool | None = None
+    etaMinutes: int | None = None
+    rejectedHospitalReasons: dict[str, list[str]]
+    syntheticTransferProtocol: list[str]
+    mcpToolsUsed: list[str]
+
+
 class TransferRecommendationResponse(BaseModel):
     caseId: str
     eligibleHospitals: list[EligibleHospital]
@@ -113,6 +139,11 @@ class TransferRecommendationResponse(BaseModel):
     rejectedHospitals: list[RejectedHospital]
     humanApprovalRequired: bool
     dataDisclaimer: str
+    explanation: RecommendationExplanation | None = None
+    explanationSource: str | None = None
+    generatedByAI: bool = False
+    explanationModel: str | None = None
+    evidence: RecommendationEvidence | None = None
 
     @property
     def case_id(self) -> str:

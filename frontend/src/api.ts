@@ -35,6 +35,32 @@ export type RejectedHospital = {
   reasons: string[];
 };
 
+export type RecommendationExplanation = {
+  recommendationSummary: string;
+  selectionReasons: string[];
+  rejectedHospitalSummary: string[];
+  operationalTradeoffs: string[];
+  coordinatorBriefing: string;
+  humanReviewStatement: string;
+  dataDisclaimer: string;
+  generatedByAI: boolean;
+  source: string;
+  modelName: string | null;
+};
+
+export type RecommendationEvidence = {
+  requiredSpecialty: string;
+  requiredProcedure: string;
+  requiredBedType: string;
+  recommendedHospitalCapabilityStatus: string | null;
+  availableRequiredBeds: number | null;
+  transferAcceptance: boolean | null;
+  etaMinutes: number | null;
+  rejectedHospitalReasons: Record<string, string[]>;
+  syntheticTransferProtocol: string[];
+  mcpToolsUsed: string[];
+};
+
 export type TransferRecommendationResponse = {
   caseId: string;
   eligibleHospitals: EligibleHospital[];
@@ -42,6 +68,11 @@ export type TransferRecommendationResponse = {
   rejectedHospitals: RejectedHospital[];
   humanApprovalRequired: boolean;
   dataDisclaimer: string;
+  explanation: RecommendationExplanation | null;
+  explanationSource: string | null;
+  generatedByAI: boolean;
+  explanationModel: string | null;
+  evidence: RecommendationEvidence | null;
 };
 
 type ApiErrorBody = {

@@ -301,6 +301,28 @@ button:focus-visible {
   color: #684200;
 }
 
+.ai-badge,
+.fallback-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.ai-badge {
+  background: #e7f5ff;
+  color: #075985;
+}
+
+.fallback-badge {
+  background: #eef2f7;
+  color: #475569;
+}
+
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -352,6 +374,85 @@ button:focus-visible {
 .api-disclaimer {
   margin-top: 14px;
   font-size: 0.9rem;
+}
+
+.source-note {
+  margin-bottom: 16px;
+  color: #536476;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.explanation-grid,
+.evidence-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.evidence-columns {
+  margin-top: 12px;
+}
+
+.explanation-block {
+  border: 1px solid #dbe4ea;
+  border-radius: 8px;
+  padding: 15px;
+  background: #fbfdfe;
+}
+
+.explanation-block h3 {
+  margin: 0 0 8px;
+  color: #17202a;
+  font-size: 0.98rem;
+}
+
+.explanation-block p,
+.explanation-block li {
+  color: #435365;
+  line-height: 1.55;
+}
+
+.explanation-block ul,
+.explanation-block ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.responsibility-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid #d6e0e7;
+  border-radius: 8px;
+  background: #d6e0e7;
+  box-shadow: 0 12px 30px rgba(36, 48, 66, 0.08);
+}
+
+.responsibility-strip div {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  background: #ffffff;
+}
+
+.responsibility-strip span {
+  color: #2a7f7f;
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.responsibility-strip strong {
+  color: #17202a;
 }
 
 .hospital-list,
@@ -497,6 +598,13 @@ button:focus-visible {
 
   .metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .evidence-grid,
+  .explanation-grid,
+  .evidence-columns,
+  .responsibility-strip {
+    grid-template-columns: 1fr;
   }
 
   .hospital-row,

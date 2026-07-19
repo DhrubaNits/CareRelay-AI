@@ -12,11 +12,13 @@ test("submits the synthetic stroke transfer case and renders deterministic recom
 
   await expect(
     page.getByRole("heading", { name: "Recommended Receiving Hospital" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15000 });
   const recommendation = page.locator(".recommendation-card");
   await expect(recommendation.getByRole("heading", { name: "Metro Neuro Centre" })).toBeVisible();
   await expect(page.getByText("Human Approval Required")).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve Recommendation" })).toBeDisabled();
+  await expect(page.getByText("Decision", { exact: true })).toBeVisible();
+  await expect(page.getByText("Deterministic ranking engine", { exact: true })).toBeVisible();
 
   await expect(page.getByText("#1")).toBeVisible();
   await expect(
@@ -38,6 +40,17 @@ test("submits the synthetic stroke transfer case and renders deterministic recom
   await expect(
     centralRejection.getByText("required bed type 'neurological-icu' is unavailable"),
   ).toBeVisible();
+
+  await expect(
+    page.getByRole("heading", { name: "GPT-5.6 Operational Explanation" }),
+  ).toBeVisible();
+  await expect(page.getByText("Deterministic Explanation")).toBeVisible();
+  await expect(
+    page.locator(".source-note").getByText(/Deterministic fallback/),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Evidence Used" })).toBeVisible();
+  await expect(page.getByText("mechanical-thrombectomy").first()).toBeVisible();
+  await expect(page.getByText("Qualified reviewer approval required")).toBeVisible();
 });
 
 test("renders the dashboard on a narrow screen", async ({ page }) => {
