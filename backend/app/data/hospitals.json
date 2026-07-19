@@ -1,0 +1,77 @@
+[
+  {
+    "id": "HOSP-001",
+    "name": "Riverside Community Hospital",
+    "eta_minutes": 0,
+    "active": true,
+    "accepting_transfers": false,
+    "specialties": ["emergency-medicine", "critical-care"],
+    "supported_procedures": ["ct-imaging", "general-icu-care"],
+    "bed_availability": {
+      "general-icu": 3,
+      "neurological-icu": 0
+    },
+    "capabilities": ["emergency-department", "ct", "general-icu"],
+    "notes": "Synthetic sending hospital for demo cases; no thrombectomy or neurological ICU."
+  },
+  {
+    "id": "HOSP-002",
+    "name": "City General Hospital",
+    "eta_minutes": 12,
+    "active": true,
+    "accepting_transfers": true,
+    "specialties": ["neurology", "critical-care"],
+    "supported_procedures": ["ct-imaging", "general-icu-care"],
+    "bed_availability": {
+      "general-icu": 4,
+      "neurological-icu": 1
+    },
+    "capabilities": ["emergency-department", "ct", "general-icu"],
+    "notes": "Synthetic hospital; thrombectomy unavailable."
+  },
+  {
+    "id": "HOSP-003",
+    "name": "Metro Neuro Centre",
+    "eta_minutes": 24,
+    "active": true,
+    "accepting_transfers": true,
+    "specialties": ["neurology", "neurosurgery", "critical-care"],
+    "supported_procedures": ["mechanical-thrombectomy", "ct-imaging"],
+    "bed_availability": {
+      "general-icu": 2,
+      "neurological-icu": 2
+    },
+    "capabilities": ["emergency-department", "ct", "neuro-interventional-suite"],
+    "notes": "Synthetic receiving hospital for stroke transfer demo."
+  },
+  {
+    "id": "HOSP-004",
+    "name": "Central Medical Institute",
+    "eta_minutes": 31,
+    "active": true,
+    "accepting_transfers": true,
+    "specialties": ["neurology", "critical-care"],
+    "supported_procedures": ["mechanical-thrombectomy", "ct-imaging"],
+    "bed_availability": {
+      "general-icu": 5,
+      "neurological-icu": 0
+    },
+    "capabilities": ["emergency-department", "ct", "neuro-interventional-suite"],
+    "notes": "Synthetic hospital; no neurological ICU beds available."
+  },
+  {
+    "id": "HOSP-005",
+    "name": "Regional Advanced Care Hospital",
+    "eta_minutes": 42,
+    "active": true,
+    "accepting_transfers": true,
+    "specialties": ["neurology", "neurosurgery", "critical-care"],
+    "supported_procedures": ["mechanical-thrombectomy", "ct-imaging"],
+    "bed_availability": {
+      "general-icu": 3,
+      "neurological-icu": 1
+    },
+    "capabilities": ["emergency-department", "ct", "neuro-interventional-suite"],
+    "notes": "Synthetic eligible receiving hospital with longer ETA."
+  }
+]

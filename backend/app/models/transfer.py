@@ -1,0 +1,139 @@
+from typing import Optional
+
+from pydantic import BaseModel, Field
+
+
+class TransferRecommendationRequest(BaseModel):
+    caseId: str = Field(min_length=1)
+    currentHospitalId: str = Field(min_length=1)
+    requiredSpecialty: str = Field(min_length=1)
+    requiredProcedure: str = Field(min_length=1)
+    requiredBedType: str = Field(min_length=1)
+    urgency: str = Field(min_length=1)
+
+    @property
+    def case_id(self) -> str:
+        return self.caseId
+
+    @property
+    def current_hospital_id(self) -> str:
+        return self.currentHospitalId
+
+    @property
+    def required_specialty(self) -> str:
+        return self.requiredSpecialty
+
+    @property
+    def required_procedure(self) -> str:
+        return self.requiredProcedure
+
+    @property
+    def required_bed_type(self) -> str:
+        return self.requiredBedType
+
+
+class ScoreBreakdown(BaseModel):
+    specialtyMatch: float
+    procedureMatch: float
+    bedAvailability: float
+    acceptingTransfers: float
+    eta: float
+
+    @property
+    def specialty_match(self) -> float:
+        return self.specialtyMatch
+
+    @property
+    def procedure_match(self) -> float:
+        return self.procedureMatch
+
+    @property
+    def bed_availability(self) -> float:
+        return self.bedAvailability
+
+    @property
+    def accepting_transfers(self) -> float:
+        return self.acceptingTransfers
+
+
+class EligibleHospital(BaseModel):
+    hospitalId: str
+    name: str
+    etaMinutes: int | None
+    score: float
+    scoreBreakdown: ScoreBreakdown
+    availableRequiredBeds: int
+    acceptingTransfers: bool
+    capabilitySummary: list[str]
+
+    @property
+    def hospital_id(self) -> str:
+        return self.hospitalId
+
+    @property
+    def eta_minutes(self) -> int | None:
+        return self.etaMinutes
+
+    @property
+    def score_breakdown(self) -> ScoreBreakdown:
+        return self.scoreBreakdown
+
+    @property
+    def available_required_beds(self) -> int:
+        return self.availableRequiredBeds
+
+    @property
+    def accepting_transfers(self) -> bool:
+        return self.acceptingTransfers
+
+    @property
+    def capability_summary(self) -> list[str]:
+        return self.capabilitySummary
+
+
+class RejectedHospital(BaseModel):
+    hospitalId: str
+    name: str
+    etaMinutes: int | None
+    reasons: list[str]
+
+    @property
+    def hospital_id(self) -> str:
+        return self.hospitalId
+
+    @property
+    def eta_minutes(self) -> int | None:
+        return self.etaMinutes
+
+
+class TransferRecommendationResponse(BaseModel):
+    caseId: str
+    eligibleHospitals: list[EligibleHospital]
+    recommendedHospital: Optional[EligibleHospital]
+    rejectedHospitals: list[RejectedHospital]
+    humanApprovalRequired: bool
+    dataDisclaimer: str
+
+    @property
+    def case_id(self) -> str:
+        return self.caseId
+
+    @property
+    def eligible_hospitals(self) -> list[EligibleHospital]:
+        return self.eligibleHospitals
+
+    @property
+    def recommended_hospital(self) -> Optional[EligibleHospital]:
+        return self.recommendedHospital
+
+    @property
+    def rejected_hospitals(self) -> list[RejectedHospital]:
+        return self.rejectedHospitals
+
+    @property
+    def human_approval_required(self) -> bool:
+        return self.humanApprovalRequired
+
+    @property
+    def data_disclaimer(self) -> str:
+        return self.dataDisclaimer
