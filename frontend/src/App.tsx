@@ -404,7 +404,9 @@ function OperationalExplanation({
           {explanation.generatedByAI ? "AI Generated" : "Deterministic Explanation"}
         </span>
       </div>
-      <p className="source-note">{explanation.source}</p>
+      <p className="source-note">
+        {explanation.source} <span>AI status: {explanation.aiStatus}</span>
+      </p>
       <div className="explanation-grid">
         <ExplanationBlock title="Recommendation summary" body={explanation.recommendationSummary} />
         <ExplanationBlock title="Coordinator briefing" body={explanation.coordinatorBriefing} />

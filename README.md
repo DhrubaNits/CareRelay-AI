@@ -49,7 +49,8 @@ The tools use the existing hospital service and JSON dataset. Ranking remains in
 Run the MCP server over stdio:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.mcp.server
+cd backend
+..\.venv\Scripts\python.exe -m app.mcp.server
 ```
 
 Inspect with the MCP Inspector:
@@ -71,7 +72,7 @@ VITE_API_BASE_URL=http://localhost:8000
 
 Default OpenAI model identifier in code: `gpt-5.6`.
 
-If `OPENAI_MODEL` is set, it overrides the default. If `OPENAI_API_KEY` is missing or the OpenAI request fails, the app returns a deterministic fallback explanation and preserves the hospital recommendation.
+If `OPENAI_MODEL` is set, it overrides the default. Valid GPT-5.6 family choices for this project are `gpt-5.6`, `gpt-5.6-sol`, `gpt-5.6-terra`, and `gpt-5.6-luna`. The app does not cycle through models automatically. If `OPENAI_API_KEY` is missing or the OpenAI request fails, the app returns a deterministic fallback explanation and preserves the hospital recommendation.
 
 ## Local Backend Setup on Windows
 
@@ -127,6 +128,7 @@ Backend:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend\tests
+.\.venv\Scripts\python.exe backend\scripts\verify_openai.py
 ```
 
 Frontend:

@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 import pytest
 
+from app.config import Settings
 from app.main import app
 from app.services.openai_service import ExplanationService, get_explanation_service
 
@@ -9,7 +10,9 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def use_deterministic_explanation_service() -> None:
-    app.dependency_overrides[get_explanation_service] = lambda: ExplanationService(api_key="")
+    app.dependency_overrides[get_explanation_service] = lambda: ExplanationService(
+        settings=Settings(openai_api_key=None)
+    )
     yield
     app.dependency_overrides.clear()
 
@@ -50,9 +53,11 @@ def test_recommend_transfer_api_response() -> None:
     assert body["humanApprovalRequired"] is True
     assert "synthetic" in body["dataDisclaimer"].lower()
     assert body["generatedByAI"] is False
+    assert body["aiStatus"] == "not_configured"
     assert body["explanation"]["generatedByAI"] is False
     assert "Deterministic fallback" in body["explanationSource"]
     assert body["evidence"]["requiredProcedure"] == "mechanical-thrombectomy"
+    assert body["evidence"]["mcpProtocolBoundaryUsed"] is True
     assert any(
         rejected["hospitalId"] == "HOSP-002"
         and "required procedure 'mechanical-thrombectomy' is unsupported" in rejected["reasons"]

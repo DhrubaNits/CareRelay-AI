@@ -117,6 +117,7 @@ class RecommendationExplanation(BaseModel):
     generatedByAI: bool
     source: str
     modelName: str | None = None
+    aiStatus: str
 
 
 class RecommendationEvidence(BaseModel):
@@ -130,6 +131,7 @@ class RecommendationEvidence(BaseModel):
     rejectedHospitalReasons: dict[str, list[str]]
     syntheticTransferProtocol: list[str]
     mcpToolsUsed: list[str]
+    mcpProtocolBoundaryUsed: bool = False
 
 
 class TransferRecommendationResponse(BaseModel):
@@ -142,6 +144,7 @@ class TransferRecommendationResponse(BaseModel):
     explanation: RecommendationExplanation | None = None
     explanationSource: str | None = None
     generatedByAI: bool = False
+    aiStatus: str = "not_configured"
     explanationModel: str | None = None
     evidence: RecommendationEvidence | None = None
 

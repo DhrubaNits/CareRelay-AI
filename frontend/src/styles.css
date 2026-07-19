@@ -383,6 +383,12 @@ button:focus-visible {
   line-height: 1.45;
 }
 
+.source-note span {
+  display: inline-block;
+  margin-left: 8px;
+  color: #17202a;
+}
+
 .explanation-grid,
 .evidence-columns {
   display: grid;

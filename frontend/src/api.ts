@@ -46,6 +46,7 @@ export type RecommendationExplanation = {
   generatedByAI: boolean;
   source: string;
   modelName: string | null;
+  aiStatus: string;
 };
 
 export type RecommendationEvidence = {
@@ -59,6 +60,7 @@ export type RecommendationEvidence = {
   rejectedHospitalReasons: Record<string, string[]>;
   syntheticTransferProtocol: string[];
   mcpToolsUsed: string[];
+  mcpProtocolBoundaryUsed: boolean;
 };
 
 export type TransferRecommendationResponse = {
@@ -71,6 +73,7 @@ export type TransferRecommendationResponse = {
   explanation: RecommendationExplanation | null;
   explanationSource: string | null;
   generatedByAI: boolean;
+  aiStatus: string;
   explanationModel: string | null;
   evidence: RecommendationEvidence | null;
 };
