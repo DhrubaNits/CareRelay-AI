@@ -1,4 +1,22 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { joinApiUrl, resolveConfiguredApiBaseUrl } from "../src/config";
+
+test("resolves API URL priority, joining, and environment fallbacks", () => {
+  expect(resolveConfiguredApiBaseUrl({ runtimeUrl: "https://runtime.example/", buildUrl: "https://build.example", isDevelopment: false })).toBe("https://runtime.example");
+  expect(resolveConfiguredApiBaseUrl({ buildUrl: "https://build.example/", isDevelopment: false })).toBe("https://build.example");
+  expect(joinApiUrl("https://runtime.example/", "/api/agent/coordinate")).toBe("https://runtime.example/api/agent/coordinate");
+  expect(resolveConfiguredApiBaseUrl({ isDevelopment: true })).toBe("http://localhost:8000");
+  expect(() => resolveConfiguredApiBaseUrl({ isDevelopment: false })).toThrow("not configured");
+});
+
+test("routes every backend fetch through the shared URL builder", () => {
+  const source = readFileSync(fileURLToPath(new URL("../src/api.ts", import.meta.url)), "utf8");
+  const fetchTargets = [...source.matchAll(/fetch\(([^,\n]+)/g)].map(match => match[1]);
+  expect(fetchTargets.length).toBeGreaterThan(0);
+  expect(fetchTargets.every(target => target.includes("buildApiUrl("))).toBe(true);
+});
 
 test("uses runtime API configuration", async ({ page }) => {
   await page.addInitScript(() => { (window as any).__CARE_RELAY_CONFIG__ = { API_BASE_URL: "https://runtime.example/" }; });
@@ -7,9 +25,18 @@ test("uses runtime API configuration", async ({ page }) => {
     runtimeHealthCalled = true;
     return route.fulfill({ status: 200, json: { status: "healthy", service: "carerelay-api" } });
   });
+  let coordinateUrl = "";
+  await page.route("https://runtime.example/api/agent/coordinate", route => {
+    coordinateUrl = route.request().url();
+    return route.fulfill({ status: 503, json: {} });
+  });
   await page.goto("/");
   await expect(page.getByLabel("Case ID")).toBeVisible();
   expect(runtimeHealthCalled).toBe(true);
+  await page.getByRole("button", { name: "Find Receiving Hospital" }).click();
+  await expect(page.getByText("Coordination assessment is temporarily unavailable.")).toBeVisible();
+  expect(coordinateUrl).toBe("https://runtime.example/api/agent/coordinate");
+  expect(coordinateUrl).not.toContain("localhost");
 });
 
 test("waits for delayed backend startup", async ({ page }) => {

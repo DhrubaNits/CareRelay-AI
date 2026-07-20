@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "./config";
+import { buildApiUrl } from "./config";
 
 export type TransferRequest = {
   caseId: string;
@@ -109,7 +109,7 @@ type ApiErrorBody = {
 
 export async function checkHealth(): Promise<boolean> {
   try {
-    const response = await fetch(`${API_BASE_URL}/health`);
+    const response = await fetch(buildApiUrl("/health"));
     return response.ok;
   } catch {
     return false;
@@ -122,7 +122,7 @@ export async function recommendTransfer(
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/transfers/recommend`, {
+    response = await fetch(buildApiUrl("/api/transfers/recommend"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -147,7 +147,7 @@ export async function recommendTransfer(
 
 export async function coordinateTransfer(payload: TransferRequest): Promise<AgentCoordinationResponse> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/agent/coordinate`, {
+    const response = await fetch(buildApiUrl("/api/agent/coordinate"), {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
     if (!response.ok) throw new Error("Coordination assessment could not be completed.");
@@ -159,7 +159,7 @@ export async function coordinateTransfer(payload: TransferRequest): Promise<Agen
 
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   let response: Response;
-  try { response = await fetch(`${API_BASE_URL}${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); }
+  try { response = await fetch(buildApiUrl(path), { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); }
   catch { throw new Error("The coordination service is temporarily unavailable."); }
   if (!response.ok) throw new Error("The requested coordination action could not be completed.");
   return response.status === 204 ? (undefined as T) : (await response.json()) as T;
