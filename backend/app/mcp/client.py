@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import sys
 from contextlib import suppress
 from datetime import timedelta
 from pathlib import Path
@@ -27,7 +28,6 @@ class McpHospitalIntelligenceClient:
     def __init__(self, settings: Settings | None = None) -> None:
         self._settings = settings or load_settings()
         self._backend_dir = Path(__file__).resolve().parents[2]
-        self._python_path = Path(__file__).resolve().parents[3] / ".venv" / "Scripts" / "python.exe"
 
     def collect_recommendation_evidence(
         self,
@@ -144,7 +144,7 @@ class McpHospitalIntelligenceClient:
 
     def _session(self):
         params = StdioServerParameters(
-            command=str(self._python_path),
+            command=sys.executable,
             args=["-B", "-m", "app.mcp.server"],
             cwd=str(self._backend_dir),
         )

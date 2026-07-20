@@ -20,7 +20,7 @@ def stroke_request() -> TransferRecommendationRequest:
     return TransferRecommendationRequest.model_validate(
         {
             "caseId": "CR-2026-001",
-            "currentHospitalId": "HOSP-001",
+            "currentHospitalId": "HOSP-SENDING",
             "requiredSpecialty": "neurology",
             "requiredProcedure": "mechanical-thrombectomy",
             "requiredBedType": "neurological-icu",
@@ -39,7 +39,7 @@ def test_deterministic_fallback_without_api_key() -> None:
     response = service.explain(stroke_request(), deterministic_response())
 
     assert response.recommended_hospital is not None
-    assert response.recommended_hospital.hospital_id == "HOSP-003"
+    assert response.recommended_hospital.hospital_id == "HOSP-GMCH"
     assert response.generatedByAI is False
     assert response.explanation is not None
     assert response.explanation.generatedByAI is False
@@ -49,10 +49,10 @@ def test_deterministic_fallback_without_api_key() -> None:
 
 def test_successful_mocked_gpt_structured_response() -> None:
     parsed = GptRecommendationExplanation(
-        recommendationSummary="Metro Neuro Centre is selected from eligible synthetic hospitals.",
+        recommendationSummary="Gauhati Medical College and Hospital is selected from eligible synthetic hospitals.",
         selectionReasons=["It supports the required specialty, procedure, bed, and acceptance evidence."],
-        rejectedHospitalSummary=["City General Hospital lacks thrombectomy support."],
-        operationalTradeoffs=["Regional Advanced Care Hospital is eligible but farther away."],
+        rejectedHospitalSummary=["Apollo Hospitals, Guwahati lacks thrombectomy support."],
+        operationalTradeoffs=["Health City Hospital Guwahati is eligible but farther away."],
         coordinatorBriefing="Brief the coordinator using the deterministic recommendation.",
         humanReviewStatement="Qualified human review is required.",
         dataDisclaimer="All hospital and capacity data is synthetic.",
@@ -110,7 +110,7 @@ def test_openai_failure_falls_back_safely() -> None:
     response = service.explain(stroke_request(), deterministic_response())
 
     assert response.recommended_hospital is not None
-    assert response.recommended_hospital.hospital_id == "HOSP-003"
+    assert response.recommended_hospital.hospital_id == "HOSP-GMCH"
     assert response.generatedByAI is False
     assert response.aiStatus == AiStatus.STRUCTURED_OUTPUT_FAILED
     assert "fallback" in response.explanationSource.lower()
@@ -118,7 +118,7 @@ def test_openai_failure_falls_back_safely() -> None:
 
 def test_gpt_output_cannot_alter_deterministic_recommendation() -> None:
     parsed = GptRecommendationExplanation(
-        recommendationSummary="City General Hospital should be selected.",
+        recommendationSummary="Apollo Hospitals, Guwahati should be selected.",
         selectionReasons=["This text is ignored for deterministic selection."],
         rejectedHospitalSummary=[],
         operationalTradeoffs=[],
@@ -148,10 +148,10 @@ def test_gpt_output_cannot_alter_deterministic_recommendation() -> None:
     response = service.explain(stroke_request(), deterministic_response())
 
     assert response.recommended_hospital is not None
-    assert response.recommended_hospital.hospital_id == "HOSP-003"
+    assert response.recommended_hospital.hospital_id == "HOSP-GMCH"
     assert [hospital.hospital_id for hospital in response.eligible_hospitals] == [
-        "HOSP-003",
-        "HOSP-005",
+        "HOSP-GMCH",
+        "HOSP-HEALTH-CITY",
     ]
 
 

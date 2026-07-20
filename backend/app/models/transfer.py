@@ -59,6 +59,9 @@ class ScoreBreakdown(BaseModel):
 class EligibleHospital(BaseModel):
     hospitalId: str
     name: str
+    address: str = ""
+    latitude: float = 0
+    longitude: float = 0
     etaMinutes: int | None
     score: float
     scoreBreakdown: ScoreBreakdown
@@ -94,6 +97,9 @@ class EligibleHospital(BaseModel):
 class RejectedHospital(BaseModel):
     hospitalId: str
     name: str
+    address: str = ""
+    latitude: float = 0
+    longitude: float = 0
     etaMinutes: int | None
     reasons: list[str]
 

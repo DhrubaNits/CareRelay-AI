@@ -20,6 +20,9 @@ export type ScoreBreakdown = {
 export type EligibleHospital = {
   hospitalId: string;
   name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
   etaMinutes: number | null;
   score: number;
   scoreBreakdown: ScoreBreakdown;
@@ -31,6 +34,9 @@ export type EligibleHospital = {
 export type RejectedHospital = {
   hospitalId: string;
   name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
   etaMinutes: number | null;
   reasons: string[];
 };
@@ -79,6 +85,19 @@ export type TransferRecommendationResponse = {
   transferSessionId: string | null;
 };
 
+export type AgentCoordinationResponse = {
+  transferSessionId: string;
+  agentRunId: string;
+  coordinationMode: "openai_agent" | "deterministic_fallback";
+  recommendation: TransferRecommendationResponse;
+  rationale: string;
+  evidenceReviewed: string[];
+  excludedHospitals: string[];
+  requiresHumanApproval: true;
+  proposedNextAction: "human_review";
+  toolCallsCompleted: number;
+};
+
 export type TimelineEvent = { eventType: string; message: string; source: string; timestamp: string };
 export type TransferSession = { transferSessionId: string; caseId: string; currentHospitalId: string; recommendedHospitalId: string | null; selectedHospitalId: string | null; status: string; createdAt: string; updatedAt: string; approvedAt: string | null; reservedAt: string | null; reservationReference: string | null; notificationStatus: string | null; recommendation: TransferRecommendationResponse; timeline: TimelineEvent[] };
 export type Handoff = { transferSessionId: string; sections: { title: string; content: string }[]; dataDisclaimer: string };
@@ -109,18 +128,14 @@ export async function recommendTransfer(
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new Error("Backend unavailable. Confirm the API is running on port 8000.");
+    throw new Error("The coordination service is temporarily unavailable.");
   }
 
   if (!response.ok) {
-    let message = `Request failed with HTTP ${response.status}.`;
+    let message = "The coordination request could not be completed.";
     try {
       const body = (await response.json()) as ApiErrorBody;
-      if (typeof body.detail === "string") {
-        message = body.detail;
-      } else if (Array.isArray(body.detail)) {
-        message = body.detail.map((item) => item.msg).filter(Boolean).join("; ");
-      }
+      if (Array.isArray(body.detail)) message = "Please review the submitted transfer information.";
     } catch {
       // Keep the HTTP status fallback when the backend does not return JSON.
     }
@@ -130,9 +145,23 @@ export async function recommendTransfer(
   return (await response.json()) as TransferRecommendationResponse;
 }
 
+export async function coordinateTransfer(payload: TransferRequest): Promise<AgentCoordinationResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/agent/coordinate`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error("Coordination assessment could not be completed.");
+    return await response.json() as AgentCoordinationResponse;
+  } catch {
+    throw new Error("Coordination assessment is temporarily unavailable.");
+  }
+}
+
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
-  if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(typeof data.detail === "string" ? data.detail : `Request failed with HTTP ${response.status}.`); }
+  let response: Response;
+  try { response = await fetch(`${API_BASE_URL}${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); }
+  catch { throw new Error("The coordination service is temporarily unavailable."); }
+  if (!response.ok) throw new Error("The requested coordination action could not be completed.");
   return response.status === 204 ? (undefined as T) : (await response.json()) as T;
 }
 export const approveTransfer = (id: string, body: { selectedHospitalId: string; approvedByRole: string; acknowledgementAccepted: boolean; operationalReason?: string }) => request<TransferSession>(`/api/transfers/${id}/approve`, "POST", body);

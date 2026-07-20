@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -22,9 +23,18 @@ class TransferRepository:
         connection.row_factory = sqlite3.Row
         return connection
 
+    @contextmanager
+    def connection(self):
+        connection = self.connect()
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
     def initialize(self) -> None:
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as connection:
+        with self.connection() as connection:
             connection.executescript("""
                 CREATE TABLE IF NOT EXISTS synthetic_capacity (
                     hospital_id TEXT NOT NULL,
@@ -58,6 +68,16 @@ class TransferRepository:
                     FOREIGN KEY(transfer_session_id) REFERENCES transfer_sessions(id)
                 );
                 CREATE TABLE IF NOT EXISTS reservation_sequence (id INTEGER PRIMARY KEY CHECK(id = 1), value INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS agent_runs (
+                    agent_run_id TEXT PRIMARY KEY,
+                    transfer_session_id TEXT NOT NULL,
+                    coordination_mode TEXT NOT NULL,
+                    recommended_hospital_id TEXT,
+                    rationale TEXT NOT NULL,
+                    tool_calls_completed INTEGER NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY(transfer_session_id) REFERENCES transfer_sessions(id)
+                );
             """)
             if connection.execute("SELECT COUNT(*) FROM synthetic_capacity").fetchone()[0] == 0:
                 self._restore_capacity(connection)
@@ -70,12 +90,12 @@ class TransferRepository:
                 connection.execute("INSERT INTO synthetic_capacity VALUES (?, ?, ?)", (hospital["id"], bed_type, beds))
 
     def capacities_for(self, hospital_id: str) -> dict[str, int]:
-        with self.connect() as connection:
+        with self.connection() as connection:
             return {row["bed_type"]: row["available_beds"] for row in connection.execute("SELECT bed_type, available_beds FROM synthetic_capacity WHERE hospital_id = ?", (hospital_id,))}
 
     def create_session(self, request: dict, recommendation: dict) -> str:
         session_id, now = str(uuid4()), utc_now()
-        with self.connect() as connection:
+        with self.connection() as connection:
             connection.execute("""INSERT INTO transfer_sessions VALUES (?, ?, ?, ?, ?, ?, NULL, 'recommendation_ready', ?, ?, NULL, NULL, NULL, NULL)""", (session_id, request["caseId"], request["currentHospitalId"], (recommendation.get("recommendedHospital") or {}).get("hospitalId"), json.dumps(request), json.dumps(recommendation), now, now))
             self.add_event(connection, session_id, "transfer_request_validated", "Transfer request validated", "deterministic-engine", now)
             self.add_event(connection, session_id, "mcp_evidence_collected", "MCP hospital evidence collected", "MCP", now)
@@ -86,8 +106,21 @@ class TransferRepository:
     def add_event(self, connection: sqlite3.Connection, session_id: str, event_type: str, message: str, source: str, timestamp: str | None = None) -> None:
         connection.execute("INSERT INTO transfer_events(transfer_session_id,event_type,message,source,created_at) VALUES (?, ?, ?, ?, ?)", (session_id, event_type, message, source, timestamp or utc_now()))
 
+    def record_agent_run(self, session_id: str, agent_run_id: str, coordination_mode: str,
+                         recommended_hospital_id: str | None, rationale: str,
+                         tool_calls_completed: int) -> None:
+        now = utc_now()
+        with self.connection() as connection:
+            connection.execute(
+                "INSERT INTO agent_runs VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (agent_run_id, session_id, coordination_mode, recommended_hospital_id,
+                 rationale, tool_calls_completed, now),
+            )
+            self.add_event(connection, session_id, "agent_coordination_completed",
+                           "Recommendation prepared for human review", "coordination", now)
+
     def get_session(self, session_id: str) -> dict | None:
-        with self.connect() as connection:
+        with self.connection() as connection:
             row = connection.execute("SELECT * FROM transfer_sessions WHERE id = ?", (session_id,)).fetchone()
             if not row: return None
             return self._session_dict(connection, row)
@@ -100,7 +133,7 @@ class TransferRepository:
         return data
 
     def approve(self, session_id: str, selected_hospital_id: str) -> dict:
-        with self.connect() as connection:
+        with self.connection() as connection:
             row = connection.execute("SELECT * FROM transfer_sessions WHERE id = ?", (session_id,)).fetchone()
             if not row: raise KeyError(session_id)
             if row["status"] in {"approved", "reserved", "handoff_ready", "notified"}:
@@ -113,7 +146,7 @@ class TransferRepository:
             return self._session_dict(connection, connection.execute("SELECT * FROM transfer_sessions WHERE id=?", (session_id,)).fetchone())
 
     def reserve(self, session_id: str, hospital_id: str, bed_type: str) -> tuple[dict, bool]:
-        with self.connect() as connection:
+        with self.connection() as connection:
             row = connection.execute("SELECT * FROM transfer_sessions WHERE id = ?", (session_id,)).fetchone()
             if not row: raise KeyError(session_id)
             if row["status"] in {"reserved", "handoff_ready", "notified"}: return self._session_dict(connection, row), True
@@ -132,7 +165,7 @@ class TransferRepository:
             return self._session_dict(connection, connection.execute("SELECT * FROM transfer_sessions WHERE id=?", (session_id,)).fetchone()), False
 
     def notify(self, session_id: str) -> tuple[dict, bool]:
-        with self.connect() as connection:
+        with self.connection() as connection:
             row = connection.execute("SELECT * FROM transfer_sessions WHERE id=?", (session_id,)).fetchone()
             if not row: raise KeyError(session_id)
             if row["status"] == "notified": return self._session_dict(connection, row), True
@@ -143,7 +176,8 @@ class TransferRepository:
             return self._session_dict(connection, connection.execute("SELECT * FROM transfer_sessions WHERE id=?", (session_id,)).fetchone()), False
 
     def reset_demo(self) -> None:
-        with self.connect() as connection:
+        with self.connection() as connection:
+            connection.execute("DELETE FROM agent_runs")
             connection.execute("DELETE FROM transfer_events")
             connection.execute("DELETE FROM transfer_sessions")
             connection.execute("DELETE FROM synthetic_capacity")

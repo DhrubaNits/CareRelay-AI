@@ -20,7 +20,7 @@ def use_deterministic_explanation_service() -> None:
 def stroke_payload(**overrides: str) -> dict[str, str]:
     data = {
         "caseId": "CR-2026-001",
-        "currentHospitalId": "HOSP-001",
+        "currentHospitalId": "HOSP-SENDING",
         "requiredSpecialty": "neurology",
         "requiredProcedure": "mechanical-thrombectomy",
         "requiredBedType": "neurological-icu",
@@ -34,7 +34,17 @@ def test_health_endpoint() -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "healthy", "service": "carerelay-api"}
+
+
+def test_configured_cors_origin_is_allowed() -> None:
+    response = client.options("/health", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"})
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_unconfigured_cors_origin_is_rejected() -> None:
+    response = client.options("/health", headers={"Origin": "https://unconfigured.example", "Access-Control-Request-Method": "GET"})
+    assert "access-control-allow-origin" not in response.headers
 
 
 def test_recommend_transfer_api_response() -> None:
@@ -43,12 +53,12 @@ def test_recommend_transfer_api_response() -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["caseId"] == "CR-2026-001"
-    assert body["recommendedHospital"]["hospitalId"] == "HOSP-003"
+    assert body["recommendedHospital"]["hospitalId"] == "HOSP-GMCH"
     assert body["recommendedHospital"]["acceptingTransfers"] is True
-    assert "neuro-interventional-suite" in body["recommendedHospital"]["capabilitySummary"]
+    assert "Mechanical thrombectomy" in body["recommendedHospital"]["capabilitySummary"]
     assert [hospital["hospitalId"] for hospital in body["eligibleHospitals"]] == [
-        "HOSP-003",
-        "HOSP-005",
+        "HOSP-GMCH",
+        "HOSP-HEALTH-CITY",
     ]
     assert body["humanApprovalRequired"] is True
     assert "synthetic" in body["dataDisclaimer"].lower()
@@ -59,8 +69,8 @@ def test_recommend_transfer_api_response() -> None:
     assert body["evidence"]["requiredProcedure"] == "mechanical-thrombectomy"
     assert body["evidence"]["mcpProtocolBoundaryUsed"] is True
     assert any(
-        rejected["hospitalId"] == "HOSP-002"
-        and "required procedure 'mechanical-thrombectomy' is unsupported" in rejected["reasons"]
+        rejected["hospitalId"] == "HOSP-APOLLO"
+        and "Mechanical thrombectomy is not available." in rejected["reasons"]
         for rejected in body["rejectedHospitals"]
     )
 

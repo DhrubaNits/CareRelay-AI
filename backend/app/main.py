@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.transfers import router as transfers_router
+from app.api.agent import router as agent_router
 from app.config import load_settings
 
 app = FastAPI(
@@ -21,7 +22,8 @@ app.add_middleware(
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "healthy", "service": "carerelay-api"}
 
 
 app.include_router(transfers_router)
+app.include_router(agent_router)

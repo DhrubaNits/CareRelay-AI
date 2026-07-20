@@ -8,8 +8,10 @@ from app.models.transfer import (
 )
 
 DATA_DISCLAIMER = (
-    "All hospital, capability, transfer acceptance, ETA, and capacity data is synthetic "
-    "and intended only for the CareRelay AI simulator."
+    "Real hospital names and publicly available geographic locations are used for demonstration context only. "
+    "All patient identities, staff identities, hospital capabilities, bed capacity, availability, acceptance status, "
+    "travel estimates, reservations, notifications, and transfer events are synthetic. CareRelay AI is not affiliated "
+    "with the hospitals displayed."
 )
 
 
@@ -33,6 +35,9 @@ def recommend_hospitals(
                 RejectedHospital(
                     hospitalId=hospital.id,
                     name=hospital.name,
+                    address=hospital.address,
+                    latitude=hospital.latitude,
+                    longitude=hospital.longitude,
                     etaMinutes=hospital.eta_minutes,
                     reasons=reasons,
                 )
@@ -92,9 +97,9 @@ def _rejection_reasons(
     if request.required_specialty not in hospital.specialties:
         reasons.append(f"required specialty '{request.required_specialty}' is unavailable")
     if request.required_procedure not in hospital.supported_procedures:
-        reasons.append(f"required procedure '{request.required_procedure}' is unsupported")
+        reasons.append("Mechanical thrombectomy is not available.")
     if hospital.bed_availability.get(request.required_bed_type, 0) <= 0:
-        reasons.append(f"required bed type '{request.required_bed_type}' is unavailable")
+        reasons.append("No Neurological ICU bed is currently available.")
 
     return reasons
 
@@ -125,6 +130,9 @@ def _score_hospital(
     return EligibleHospital(
         hospitalId=hospital.id,
         name=hospital.name,
+        address=hospital.address,
+        latitude=hospital.latitude,
+        longitude=hospital.longitude,
         etaMinutes=hospital.eta_minutes,
         score=round(total_score, 2),
         scoreBreakdown=breakdown,

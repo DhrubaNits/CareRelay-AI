@@ -40,6 +40,10 @@ class EtaEvidence(BaseModel):
     currentHospitalId: str
     receivingHospitalId: str
     etaMinutes: int | None
+    receivingHospitalName: str
+    address: str
+    latitude: float
+    longitude: float
     synthetic: bool = True
 
 
@@ -114,6 +118,10 @@ def get_transfer_eta(
         currentHospitalId=currentHospitalId,
         receivingHospitalId=receivingHospitalId,
         etaMinutes=receiving_hospital.eta_minutes,
+        receivingHospitalName=receiving_hospital.name,
+        address=receiving_hospital.address,
+        latitude=receiving_hospital.latitude,
+        longitude=receiving_hospital.longitude,
     )
 
 

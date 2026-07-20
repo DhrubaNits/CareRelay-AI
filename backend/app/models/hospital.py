@@ -4,6 +4,9 @@ from pydantic import BaseModel, Field
 class Hospital(BaseModel):
     id: str
     name: str
+    address: str
+    latitude: float
+    longitude: float
     eta_minutes: int | None = Field(default=None, ge=0)
     active: bool
     accepting_transfers: bool

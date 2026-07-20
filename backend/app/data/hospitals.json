@@ -1,77 +1,77 @@
 [
   {
-    "id": "HOSP-001",
-    "name": "Riverside Community Hospital",
+    "id": "HOSP-SENDING",
+    "name": "Dispur Polyclinic & Hospitals Pvt. Ltd.",
+    "address": "Hengrabari Road, GMC Ward Number 44, Ganeshguri, Dispur, Guwahati, Assam 781006",
+    "latitude": 26.1495262,
+    "longitude": 91.7872428,
     "eta_minutes": 0,
     "active": true,
     "accepting_transfers": false,
     "specialties": ["emergency-medicine", "critical-care"],
     "supported_procedures": ["ct-imaging", "general-icu-care"],
-    "bed_availability": {
-      "general-icu": 3,
-      "neurological-icu": 0
-    },
-    "capabilities": ["emergency-department", "ct", "general-icu"],
-    "notes": "Synthetic sending hospital for demo cases; no thrombectomy or neurological ICU."
+    "bed_availability": {"general-icu": 3, "neurological-icu": 0},
+    "capabilities": ["Emergency department", "CT", "General ICU"],
+    "notes": "Real public name and location; all operational attributes are synthetic."
   },
   {
-    "id": "HOSP-002",
-    "name": "City General Hospital",
-    "eta_minutes": 12,
-    "active": true,
-    "accepting_transfers": true,
-    "specialties": ["neurology", "critical-care"],
-    "supported_procedures": ["ct-imaging", "general-icu-care"],
-    "bed_availability": {
-      "general-icu": 4,
-      "neurological-icu": 1
-    },
-    "capabilities": ["emergency-department", "ct", "general-icu"],
-    "notes": "Synthetic hospital; thrombectomy unavailable."
-  },
-  {
-    "id": "HOSP-003",
-    "name": "Metro Neuro Centre",
-    "eta_minutes": 24,
-    "active": true,
-    "accepting_transfers": true,
-    "specialties": ["neurology", "neurosurgery", "critical-care"],
-    "supported_procedures": ["mechanical-thrombectomy", "ct-imaging"],
-    "bed_availability": {
-      "general-icu": 2,
-      "neurological-icu": 2
-    },
-    "capabilities": ["emergency-department", "ct", "neuro-interventional-suite"],
-    "notes": "Synthetic receiving hospital for stroke transfer demo."
-  },
-  {
-    "id": "HOSP-004",
-    "name": "Central Medical Institute",
-    "eta_minutes": 31,
+    "id": "HOSP-GMCH",
+    "name": "Gauhati Medical College and Hospital",
+    "address": "Narakasur Hilltop, GMC Hospital Road, Bhangagarh, Guwahati, Assam 781032",
+    "latitude": 26.1589298,
+    "longitude": 91.7686747,
+    "eta_minutes": 14,
     "active": true,
     "accepting_transfers": true,
     "specialties": ["neurology", "critical-care"],
     "supported_procedures": ["mechanical-thrombectomy", "ct-imaging"],
-    "bed_availability": {
-      "general-icu": 5,
-      "neurological-icu": 0
-    },
-    "capabilities": ["emergency-department", "ct", "neuro-interventional-suite"],
-    "notes": "Synthetic hospital; no neurological ICU beds available."
+    "bed_availability": {"general-icu": 2, "neurological-icu": 2},
+    "capabilities": ["Neurology", "Mechanical thrombectomy"],
+    "notes": "Real public name and location; all operational attributes are synthetic."
   },
   {
-    "id": "HOSP-005",
-    "name": "Regional Advanced Care Hospital",
-    "eta_minutes": 42,
+    "id": "HOSP-HEALTH-CITY",
+    "name": "Health City Hospital Guwahati",
+    "address": "Opposite Bodoland Guest House, Uday Nagar, Khanapara, Guwahati, Assam 781022",
+    "latitude": 26.1172533,
+    "longitude": 91.8153046,
+    "eta_minutes": 23,
     "active": true,
     "accepting_transfers": true,
-    "specialties": ["neurology", "neurosurgery", "critical-care"],
+    "specialties": ["neurology", "critical-care"],
     "supported_procedures": ["mechanical-thrombectomy", "ct-imaging"],
-    "bed_availability": {
-      "general-icu": 3,
-      "neurological-icu": 1
-    },
-    "capabilities": ["emergency-department", "ct", "neuro-interventional-suite"],
-    "notes": "Synthetic eligible receiving hospital with longer ETA."
+    "bed_availability": {"general-icu": 2, "neurological-icu": 1},
+    "capabilities": ["Neurology", "Mechanical thrombectomy"],
+    "notes": "Real public name and location; all operational attributes are synthetic."
+  },
+  {
+    "id": "HOSP-APOLLO",
+    "name": "Apollo Hospitals, Guwahati",
+    "address": "Lotus Tower, GS Road, Christian Basti, Guwahati, Assam 781005",
+    "latitude": 26.153948,
+    "longitude": 91.7808855,
+    "eta_minutes": 7,
+    "active": true,
+    "accepting_transfers": true,
+    "specialties": ["neurology", "critical-care"],
+    "supported_procedures": ["ct-imaging"],
+    "bed_availability": {"general-icu": 3, "neurological-icu": 1},
+    "capabilities": ["Neurology"],
+    "notes": "Real public name and location; mechanical thrombectomy is synthetically unavailable."
+  },
+  {
+    "id": "HOSP-NEMCARE",
+    "name": "Nemcare Super Speciality Hospital",
+    "address": "GMC Hospital Road, Bhangagarh, Guwahati, Assam 781005",
+    "latitude": 26.1640987,
+    "longitude": 91.7690201,
+    "eta_minutes": 17,
+    "active": true,
+    "accepting_transfers": true,
+    "specialties": ["neurology", "critical-care"],
+    "supported_procedures": ["mechanical-thrombectomy", "ct-imaging"],
+    "bed_availability": {"general-icu": 4, "neurological-icu": 0},
+    "capabilities": ["Neurology", "Mechanical thrombectomy"],
+    "notes": "Real public name and location; neurological ICU capacity is synthetically unavailable."
   }
 ]

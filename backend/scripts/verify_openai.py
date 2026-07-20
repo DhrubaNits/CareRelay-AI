@@ -98,7 +98,7 @@ def run_carerelay_explanation(settings):
     request = TransferRecommendationRequest.model_validate(
         {
             "caseId": "CR-2026-001",
-            "currentHospitalId": "HOSP-001",
+            "currentHospitalId": "HOSP-SENDING",
             "requiredSpecialty": "neurology",
             "requiredProcedure": "mechanical-thrombectomy",
             "requiredBedType": "neurological-icu",
